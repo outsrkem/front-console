@@ -6,7 +6,6 @@
                     <span>访问凭据</span>
                 </div>
             </template>
-
             <div class="hint-message">
                 <el-text>
                     <el-icon style="color: #1476ff"><WarningFilled /></el-icon>
@@ -14,6 +13,26 @@
                         如果访问凭据泄露，会带来数据泄露风险，且每个访问凭据仅能下载一次，为了账号安全性，建议您定期更换并妥善保存访问凭据。
                     </span>
                 </el-text>
+            </div>
+            <div class="account-info">
+                <el-descriptions :column="2" :border="false" size="default">
+                    <el-descriptions-item label="账号名">
+                        <span class="info-value">{{ accountInfo.accountName }}</span>
+                        <el-button class="copy-btn" link type="primary" :icon="CopyDocument" @click="onCopyText(accountInfo.accountName, '账号名')" />
+                    </el-descriptions-item>
+                    <el-descriptions-item label="域账号名">
+                        <span class="info-value">{{ accountInfo.domainAccount }}</span>
+                        <el-button class="copy-btn" link type="primary" :icon="CopyDocument" @click="onCopyText(accountInfo.domainAccount, '域账号')" />
+                    </el-descriptions-item>
+                    <el-descriptions-item label="账号ID">
+                        <span class="info-value">{{ accountInfo.accountId }}</span>
+                        <el-button class="copy-btn" link type="primary" :icon="CopyDocument" @click="onCopyText(accountInfo.accountId, '账号ID')" />
+                    </el-descriptions-item>
+                    <el-descriptions-item label="域账号ID">
+                        <span class="info-value">{{ accountInfo.domainAccountId }}</span>
+                        <el-button class="copy-btn" link type="primary" :icon="CopyDocument" @click="onCopyText(accountInfo.domainAccountId, '域账号ID')" />
+                    </el-descriptions-item>
+                </el-descriptions>
             </div>
 
             <div class="my_refresh">
@@ -29,7 +48,7 @@
             </div>
 
             <el-table :data="tableData" style="width: 100%" v-loading="loading">
-                <el-table-column type="index" width="50" />
+                <el-table-column type="index" label="#" width="50" />
                 <el-table-column prop="access" label="密钥ID">
                     <template #default="scope">
                         <span class="access-text">{{ scope.row.access }}</span>
@@ -190,7 +209,7 @@
 
 <script>
 import { Refresh, RemoveFilled, WarningFilled, SuccessFilled, CopyDocument } from "@element-plus/icons-vue";
-import { GetCredential, DeleteCredential, EditCredential, CreateCredential } from "../../api/index.js";
+import { basicInfo, GetCredential, DeleteCredential, EditCredential, CreateCredential } from "../../api/index.js";
 import { msgcon } from "../../utils/message.js";
 import { formatTime } from "../../utils/date.js";
 import { withDelay } from "../../utils/common.js";
@@ -199,7 +218,7 @@ export default {
     name: "CredentialIndex",
     components: { WarningFilled, RemoveFilled, SuccessFilled, CopyDocument },
     setup() {
-        return { Refresh };
+        return { Refresh, CopyDocument };
     },
     data() {
         return {
@@ -208,6 +227,13 @@ export default {
             loading: true,
             dialogLoading: false,
             buttonDisable: true,
+            // 账号信息（由 basicInfo 接口填充）
+            accountInfo: {
+                accountName: "",
+                domainAccount: "",
+                accountId: "",
+                domainAccountId: "",
+            },
             // Edit
             editDialogVisible: false,
             editForm: { access: "", create_time: "", description: "" },
@@ -230,11 +256,28 @@ export default {
     },
     created() {
         this.$globalBus.emit("updateActivePath", "/credential");
+        this.loadBasicInfo();
         this.onRefresh();
     },
     methods: {
         formatDate(time) {
             return formatTime(time);
+        },
+
+        // 加载账号信息：id -> 账号ID，account -> 账号名，域账号留空
+        async loadBasicInfo() {
+            try {
+                const res = await withDelay(() => basicInfo());
+                const userinfo = res?.payload?.userinfo || {};
+                this.accountInfo = {
+                    accountName: userinfo.account || "",
+                    domainAccount: "",
+                    accountId: userinfo.id || "",
+                    domainAccountId: "",
+                };
+            } catch (_) {
+                // 账号信息加载失败静默处理，保持空白
+            }
         },
 
         // Unified failure handling: refresh list + show error message
@@ -259,6 +302,41 @@ export default {
                 // Silent on list load failure
             } finally {
                 this.loading = false;
+            }
+        },
+
+        // ------------------------- Copy text -------------------------
+        async onCopyText(text, label) {
+            if (!text) {
+                this.$message.warning(msgcon("没有可复制的内容"));
+                return;
+            }
+            const str = String(text);
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(str);
+                } else {
+                    this.fallbackCopy(str);
+                }
+                this.$message.success(msgcon(`${label}复制成功`));
+            } catch (_) {
+                this.$message.error(msgcon("复制失败"));
+            }
+        },
+
+        // 降级复制：HTTP 内网环境兜底（execCommand 已弃用但暂无替代）
+        fallbackCopy(text) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            // @ts-ignore execCommand 已弃用，作为 HTTP 环境兜底保留
+            const ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            if (!ok) {
+                throw new Error("copy failed");
             }
         },
 
@@ -372,15 +450,7 @@ export default {
                 if (navigator.clipboard && window.isSecureContext) {
                     await navigator.clipboard.writeText(text);
                 } else {
-                    // Fallback: support http environments (common for intranet deployments)
-                    const ta = document.createElement("textarea");
-                    ta.value = text;
-                    ta.style.position = "fixed";
-                    ta.style.opacity = "0";
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand("copy");
-                    document.body.removeChild(ta);
+                    this.fallbackCopy(text);
                 }
                 this.$message.success(msgcon("复制成功"));
             } catch (_) {
@@ -489,5 +559,26 @@ export default {
 .save-credential-top .hint-message {
     flex: 1;
     margin-bottom: 0;
+}
+
+.account-info {
+    margin: 0 10px 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #ebeef5;
+
+    .info-value {
+        margin-right: 4px;
+    }
+
+    .copy-btn {
+        padding: 0;
+        height: auto;
+        color: #c0c4cc;
+        transition: color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+        color: #1476ff;
+    }
 }
 </style>
