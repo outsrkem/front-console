@@ -46,7 +46,7 @@
 </template>
 
 <script>
-import { basicInfo, SendCaptcha, SetMail } from "@/api/index.js";
+import { basicInfo, SendCaptcha, SetMail } from "../../../api/index.js";
 export default {
     name: "EmailIndex",
     data() {
@@ -62,7 +62,7 @@ export default {
             buttonTitle: {
                 GetCaptcha: "点击获取验证码",
             },
-            countdownTimer: null, //定时器
+            countdownTimer: null,
             messages: {
                 type: "",
                 text: "",

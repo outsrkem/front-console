@@ -1,48 +1,46 @@
 <template>
-    <div>
-        <el-dialog v-model="dialogVisible" :close-on-click-modal="false" :title="vdata.title" width="700">
-            <div style="width: 100%; display: flex; justify-content: center; padding-bottom: 16px">
-                <div style="width: 85%">
-                    <div style="text-align: center">
-                        <h3 style="margin-top: 0px"><el-text type="danger">为保障账号安全，请完成以下验证。</el-text></h3>
-                    </div>
-                    <el-form :model="fromData" label-width="auto" label-position="left">
-                        <el-form-item label="请选择验证方式">
-                            <el-select v-model="fromData.device">
-                                <el-option v-for="item in devices" :key="item.name" :label="item.title" :value="item.name" :disabled="item.disabled" />
-                            </el-select>
-                        </el-form-item>
-                        <el-form-item label="请输入验证码" style="margin-bottom: 0px">
-                            <div style="width: 100%; display: flex; align-items: center">
-                                <div style="width: 100%">
-                                    <el-input v-model="fromData.captcha" :placeholder="inputShow" @input="checkInput"></el-input>
-                                </div>
-                                <div v-if="fromData.device === 'email' || fromData.device === 'mobile'">
-                                    <el-button plain style="margin-left: 15px" :disabled="GetCaptchaDisabled" @click="onSendCaptcha()">{{
-                                        buttonTitle.GetCaptcha
-                                    }}</el-button>
-                                </div>
-                            </div>
-                        </el-form-item>
-                        <div class="messages">
-                            <el-text :type="messages.type">{{ messages.text }}</el-text>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center">
-                            <el-button style="width: 48%" @click="onCance()">取消</el-button>
-                            <el-button type="primary" style="width: 48%" :disabled="NextStepDisabled" @click="onSubmit()">
-                                {{ vdata.submitTxt }}
-                            </el-button>
-                        </div>
-                    </el-form>
+    <el-dialog v-model="dialogVisible" :close-on-click-modal="false" :title="vdata.title" width="700">
+        <div style="width: 100%; display: flex; justify-content: center; padding-bottom: 16px">
+            <div style="width: 85%">
+                <div style="text-align: center">
+                    <h3 style="margin-top: 0px"><el-text type="danger">为保障账号安全，请完成以下验证。</el-text></h3>
                 </div>
+                <el-form :model="fromData" label-width="auto" label-position="left">
+                    <el-form-item label="请选择验证方式">
+                        <el-select v-model="fromData.device">
+                            <el-option v-for="item in devices" :key="item.name" :label="item.title" :value="item.name" :disabled="item.disabled" />
+                        </el-select>
+                    </el-form-item>
+                    <el-form-item label="请输入验证码" style="margin-bottom: 0px">
+                        <div style="width: 100%; display: flex; align-items: center">
+                            <div style="width: 100%">
+                                <el-input v-model="fromData.captcha" :placeholder="inputShow" @input="checkInput"></el-input>
+                            </div>
+                            <div v-if="fromData.device === 'email' || fromData.device === 'mobile'">
+                                <el-button plain style="margin-left: 15px" :disabled="GetCaptchaDisabled" @click="onSendCaptcha()">{{
+                                    buttonTitle.GetCaptcha
+                                }}</el-button>
+                            </div>
+                        </div>
+                    </el-form-item>
+                    <div class="messages">
+                        <el-text :type="messages.type">{{ messages.text }}</el-text>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center">
+                        <el-button style="width: 48%" @click="onCance()">取消</el-button>
+                        <el-button type="primary" style="width: 48%" :disabled="NextStepDisabled" @click="onSubmit()">
+                            {{ vdata.submitTxt }}
+                        </el-button>
+                    </div>
+                </el-form>
             </div>
-        </el-dialog>
-    </div>
+        </div>
+    </el-dialog>
 </template>
 
 <script>
-import { GetSecurityDevice, GetCaptcha, VerifyCaptcha } from "@/api/index.js";
-import { ShutAccount, RevocationShut, CancelAccount } from "@/api/index.js";
+import { GetSecurityDevice, GetCaptcha, VerifyCaptcha } from "../../../api/index.js";
+import { ShutAccount, RevocationShut, CancelAccount } from "../../../api/index.js";
 export default {
     name: "CancelAccount",
     props: {
@@ -183,7 +181,6 @@ export default {
             // 根据状态选择不同的操作：关闭账号，撤销关闭，注销账号
             switch (this.vdata.mark) {
                 case "shut":
-                    //关闭账号
                     ShutAccount()
                         .then(() => {
                             this.dialogVisible = false;
@@ -196,7 +193,6 @@ export default {
                         });
                     break;
                 case "revocation":
-                    //撤销关闭
                     RevocationShut()
                         .then(() => {
                             this.dialogVisible = false;

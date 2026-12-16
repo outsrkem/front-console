@@ -35,7 +35,7 @@
 </template>
 
 <script>
-import { basicInfo, ToggleSip } from "@/api/index.js";
+import { basicInfo, ToggleSip } from "../../../api/index.js";
 export default {
     name: "SipIndex",
     data() {
@@ -85,5 +85,3 @@ export default {
     },
 };
 </script>
-
-<style></style>

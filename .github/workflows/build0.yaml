@@ -30,11 +30,14 @@ jobs:
                   RELEASE=${TMP#*-}
                   echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
                   echo "RELEASE=$RELEASE" >> $GITHUB_OUTPUT
+                  echo "FULL_VERSION=$TMP" >> $GITHUB_OUTPUT
 
             - name: Install dependencies
               run: npm install
 
             - name: Build project
+              env:
+                  APP_VERSION: ${{ steps.get_version.outputs.FULL_VERSION }}
               run: npm run build
 
             - name: Pack tar.gz
@@ -49,7 +52,7 @@ jobs:
                   RPMBUILDBIMG: outsrkem/rpmbuild:4.14.3-rocky8
                   TARNAME: ${{ env.NAME }}-${{ steps.get_version.outputs.VERSION }}.tar.gz
               run: |
-                  docker run --rm \
+                  docker run -i --rm \
                     -v "$(pwd)/.cid/${RPMSPEC}:/root/rpmbuild/SPECS/${RPMSPEC}" \
                     -v "$(pwd)/${TARNAME}:/root/rpmbuild/SOURCES/${TARNAME}" \
                     -v "$(pwd)/rpms:/root/rpmbuild/RPMS" \

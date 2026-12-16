@@ -32,7 +32,7 @@
 </template>
 
 <script>
-import { ResetVmfa } from "@/api/index.js";
+import { ResetVmfa } from "../../../api/index.js";
 export default {
     name: "VmfaIndex",
     data() {
@@ -70,5 +70,3 @@ export default {
     },
 };
 </script>
-
-<style></style>

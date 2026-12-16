@@ -20,7 +20,7 @@
 </template>
 
 <script>
-import { basicInfo, GetEndpoint } from "@/api/index.js";
+import { basicInfo, GetEndpoint } from "../../api/index.js";
 export default {
     name: "HomeIndex",
     data() {

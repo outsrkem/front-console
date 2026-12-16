@@ -1,70 +1,68 @@
 <template>
-    <div>
-        <el-card>
-            <div style="width: 100%; display: flex; justify-content: center">
-                <div style="width: 100%">
-                    <el-steps simple :active="steps.active" :finish-status="steps.status">
-                        <el-step :title="title.step1" />
-                        <el-step :title="title.step2" />
-                        <el-step :title="title.step3" />
-                    </el-steps>
-                </div>
+    <el-card>
+        <div style="width: 100%; display: flex; justify-content: center">
+            <div style="width: 100%">
+                <el-steps simple :active="steps.active" :finish-status="steps.status">
+                    <el-step :title="title.step1" />
+                    <el-step :title="title.step2" />
+                    <el-step :title="title.step3" />
+                </el-steps>
             </div>
-            <div v-if="pages.step1" style="width: 100%; display: flex; justify-content: center">
-                <div style="width: 42%">
-                    <div style="text-align: center">
-                        <h5>为保障账号安全，请完成以下验证。</h5>
+        </div>
+        <div v-if="pages.step1" style="width: 100%; display: flex; justify-content: center">
+            <div style="width: 42%">
+                <div style="text-align: center">
+                    <h5>为保障账号安全，请完成以下验证。</h5>
+                </div>
+                <el-form :model="fromData" label-width="auto" label-position="left">
+                    <el-form-item label="请选择验证方式">
+                        <el-select v-model="fromData.device">
+                            <el-option v-for="item in devices" :key="item.name" :label="item.title" :value="item.name" :disabled="item.disabled" />
+                        </el-select>
+                    </el-form-item>
+                    <el-form-item label="请输入验证码" style="margin-bottom: 0px">
+                        <div style="width: 100%; display: flex; align-items: center">
+                            <div style="width: 100%">
+                                <el-input v-model="fromData.captcha" :placeholder="inputShow" @input="checkInput"></el-input>
+                            </div>
+                            <div v-if="fromData.device === 'email' || fromData.device === 'mobile'">
+                                <el-button plain style="margin-left: 15px" :disabled="GetCaptchaDisabled" @click="onSendCaptcha()">{{
+                                    buttonTitle.GetCaptcha
+                                }}</el-button>
+                            </div>
+                        </div>
+                    </el-form-item>
+                    <div class="messages">
+                        <el-text :type="messages.type">{{ messages.text }}</el-text>
                     </div>
-                    <el-form :model="fromData" label-width="auto" label-position="left">
-                        <el-form-item label="请选择验证方式">
-                            <el-select v-model="fromData.device">
-                                <el-option v-for="item in devices" :key="item.name" :label="item.title" :value="item.name" :disabled="item.disabled" />
-                            </el-select>
-                        </el-form-item>
-                        <el-form-item label="请输入验证码" style="margin-bottom: 0px">
-                            <div style="width: 100%; display: flex; align-items: center">
-                                <div style="width: 100%">
-                                    <el-input v-model="fromData.captcha" :placeholder="inputShow" @input="checkInput"></el-input>
-                                </div>
-                                <div v-if="fromData.device === 'email' || fromData.device === 'mobile'">
-                                    <el-button plain style="margin-left: 15px" :disabled="GetCaptchaDisabled" @click="onSendCaptcha()">{{
-                                        buttonTitle.GetCaptcha
-                                    }}</el-button>
-                                </div>
-                            </div>
-                        </el-form-item>
-                        <div class="messages">
-                            <el-text :type="messages.type">{{ messages.text }}</el-text>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center">
-                            <el-button style="width: 48%" @click="onCance()">取消</el-button>
-                            <el-button type="primary" style="width: 48%" :disabled="NextStepDisabled" @click="onNextStep()">下一步</el-button>
-                        </div>
-                    </el-form>
-                </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center">
+                        <el-button style="width: 48%" @click="onCance()">取消</el-button>
+                        <el-button type="primary" style="width: 48%" :disabled="NextStepDisabled" @click="onNextStep()">下一步</el-button>
+                    </div>
+                </el-form>
             </div>
-            <password-index v-if="pages.step2password" :vmodel="fromData" @call-parent="displayNextStep" />
-            <vmfa-index v-if="pages.step2vmfa" @call-parent="displayNextStep" />
-            <sip-index v-if="pages.step2sip" @call-parent="displayNextStep" />
-            <email-index v-if="pages.step2email" @call-parent="displayNextStep" />
-        </el-card>
-        <el-dialog v-model="noDevicesMessage" title="" width="800" :close-on-click-modal="false">
-            <div>
-                <el-result icon="warning" title="您还没有绑定任何安全验证设备">
-                    <template #extra>
-                        <div style="text-align: left">
-                            <div class="text-row">
-                                <span>请联系管理员绑定邮箱</span>
-                            </div>
+        </div>
+        <password-index v-if="pages.step2password" :vmodel="fromData" @call-parent="displayNextStep" />
+        <vmfa-index v-if="pages.step2vmfa" @call-parent="displayNextStep" />
+        <sip-index v-if="pages.step2sip" @call-parent="displayNextStep" />
+        <email-index v-if="pages.step2email" @call-parent="displayNextStep" />
+    </el-card>
+    <el-dialog v-model="noDevicesMessage" title="" width="800" :close-on-click-modal="false">
+        <div>
+            <el-result icon="warning" title="您还没有绑定任何安全验证设备">
+                <template #extra>
+                    <div style="text-align: left">
+                        <div class="text-row">
+                            <span>请联系管理员绑定邮箱</span>
                         </div>
-                        <div style="margin-top: 20px">
-                            <el-button type="primary" @click="noDevicesMessage = false">关闭</el-button>
-                        </div>
-                    </template>
-                </el-result>
-            </div>
-        </el-dialog>
-    </div>
+                    </div>
+                    <div style="margin-top: 20px">
+                        <el-button type="primary" @click="noDevicesMessage = false">关闭</el-button>
+                    </div>
+                </template>
+            </el-result>
+        </div>
+    </el-dialog>
 </template>
 
 <script>
@@ -72,7 +70,7 @@ import PasswordIndex from "./password.vue";
 import VmfaIndex from "./vmfa.vue";
 import SipIndex from "./sip.vue";
 import EmailIndex from "./email.vue";
-import { GetSecurityDevice, GetCaptcha, VerifyCaptcha } from "@/api/index.js";
+import { GetSecurityDevice, GetCaptcha, VerifyCaptcha } from "../../../api/index.js";
 export default {
     name: "SafetyIndex",
     components: {
@@ -293,7 +291,6 @@ export default {
         },
     },
     created() {
-        this.$globalBus.emit("updateActivePath", "/accountInfo");
         this.mtype = this.$route.query.type;
         this.initTitle(this.mtype);
         this.loadGetSecurityDevice();

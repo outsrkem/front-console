@@ -1,28 +1,26 @@
 <template>
-    <div>
-        <el-card style="min-height: 300px">
-            <template #header>
-                <div class="card-header">
-                    <span>服务导航</span>
-                </div>
-            </template>
-            <div>
-                <div class="list-page-wrap">
-                    <div v-for="(item, index) in validEndpoint" :key="index" class="card-item">
-                        <a class="block-link" :href="item.link">
-                            <div class="link">
-                                <h1 class="title">{{ item.title }}</h1>
-                            </div>
-                        </a>
-                    </div>
+    <el-card style="min-height: 300px">
+        <template #header>
+            <div class="card-header">
+                <span>服务导航</span>
+            </div>
+        </template>
+        <div>
+            <div class="list-page-wrap">
+                <div v-for="(item, index) in validEndpoint" :key="index" class="card-item">
+                    <a class="block-link" :href="item.link">
+                        <div class="link">
+                            <h1 class="title">{{ item.title }}</h1>
+                        </div>
+                    </a>
                 </div>
             </div>
-        </el-card>
-    </div>
+        </div>
+    </el-card>
 </template>
 
 <script>
-import { basicInfo, GetEndpoint } from "@/api/index.js";
+import { basicInfo, GetEndpoint } from "../../api/index.js";
 export default {
     name: "HomeIndex",
     data() {
@@ -64,7 +62,6 @@ export default {
         },
     },
     async created() {
-        this.$globalBus?.emit("updateActivePath", "/"); // 可选链避免$globalBus不存在
         this.GetbasicInfo();
         this.loadGetEndpoint();
     },

@@ -1,3 +1,4 @@
+<!-- src/views/credential/index.vue -->
 <template>
     <div>
         <el-card>
@@ -18,19 +19,43 @@
                 <el-descriptions :column="2" :border="false" size="default">
                     <el-descriptions-item label="账号名">
                         <span class="info-value">{{ accountInfo.accountName }}</span>
-                        <el-button class="copy-btn" link type="primary" :icon="CopyDocument" @click="onCopyText(accountInfo.accountName, '账号名')" />
+                        <el-button
+                            v-if="accountInfo.accountName"
+                            class="copy-btn"
+                            link
+                            type="primary"
+                            :icon="DocumentCopy"
+                            @click="onCopyText(accountInfo.accountName, '账号名')" />
                     </el-descriptions-item>
                     <el-descriptions-item label="域账号名">
                         <span class="info-value">{{ accountInfo.domainAccount }}</span>
-                        <el-button class="copy-btn" link type="primary" :icon="CopyDocument" @click="onCopyText(accountInfo.domainAccount, '域账号')" />
+                        <el-button
+                            v-if="accountInfo.domainAccount"
+                            class="copy-btn"
+                            link
+                            type="primary"
+                            :icon="DocumentCopy"
+                            @click="onCopyText(accountInfo.domainAccount, '域账号')" />
                     </el-descriptions-item>
                     <el-descriptions-item label="账号ID">
                         <span class="info-value">{{ accountInfo.accountId }}</span>
-                        <el-button class="copy-btn" link type="primary" :icon="CopyDocument" @click="onCopyText(accountInfo.accountId, '账号ID')" />
+                        <el-button
+                            v-if="accountInfo.accountId"
+                            class="copy-btn"
+                            link
+                            type="primary"
+                            :icon="DocumentCopy"
+                            @click="onCopyText(accountInfo.accountId, '账号ID')" />
                     </el-descriptions-item>
                     <el-descriptions-item label="域账号ID">
                         <span class="info-value">{{ accountInfo.domainAccountId }}</span>
-                        <el-button class="copy-btn" link type="primary" :icon="CopyDocument" @click="onCopyText(accountInfo.domainAccountId, '域账号ID')" />
+                        <el-button
+                            v-if="accountInfo.domainAccountId"
+                            class="copy-btn"
+                            link
+                            type="primary"
+                            :icon="DocumentCopy"
+                            @click="onCopyText(accountInfo.domainAccountId, '域账号ID')" />
                     </el-descriptions-item>
                 </el-descriptions>
             </div>
@@ -152,7 +177,7 @@
                 </div>
                 <el-tooltip content="复制凭据" placement="left-start">
                     <el-button link type="primary" @click="onCopyCredential">
-                        <el-icon :size="18"><CopyDocument /></el-icon>
+                        <el-icon :size="18"><DocumentCopy /></el-icon>
                     </el-button>
                 </el-tooltip>
             </div>
@@ -208,17 +233,17 @@
 </template>
 
 <script>
-import { Refresh, RemoveFilled, WarningFilled, SuccessFilled, CopyDocument } from "@element-plus/icons-vue";
+import { Refresh, RemoveFilled, WarningFilled, SuccessFilled, DocumentCopy } from "@element-plus/icons-vue";
 import { basicInfo, GetCredential, DeleteCredential, EditCredential, CreateCredential } from "../../api/index.js";
-import { msgcon } from "../../utils/message.js";
 import { formatTime } from "../../utils/date.js";
 import { withDelay } from "../../utils/common.js";
+import { msg } from "../../utils/message.ts";
 
 export default {
     name: "CredentialIndex",
-    components: { WarningFilled, RemoveFilled, SuccessFilled, CopyDocument },
+    components: { WarningFilled, RemoveFilled, SuccessFilled, DocumentCopy },
     setup() {
-        return { Refresh, CopyDocument };
+        return { Refresh, DocumentCopy };
     },
     data() {
         return {
@@ -255,7 +280,6 @@ export default {
         };
     },
     created() {
-        this.$globalBus.emit("updateActivePath", "/credential");
         this.loadBasicInfo();
         this.onRefresh();
     },
@@ -275,7 +299,7 @@ export default {
                     accountId: userinfo.id || "",
                     domainAccountId: "",
                 };
-            } catch (_) {
+            } catch {
                 // 账号信息加载失败静默处理，保持空白
             }
         },
@@ -284,7 +308,7 @@ export default {
         handleFail(err, action) {
             this.onRefresh();
             const msg = err?.data?.metadata?.message || "";
-            this.$message.error(msgcon(action + "失败" + msg));
+            msg.error(action + "失败" + msg);
         },
 
         onRefresh() {
@@ -298,7 +322,7 @@ export default {
                 this.tableData = res.payload.items;
                 this.quota = res.payload.quota;
                 this.buttonDisable = this.quota <= this.tableData.length;
-            } catch (_) {
+            } catch {
                 // Silent on list load failure
             } finally {
                 this.loading = false;
@@ -308,7 +332,7 @@ export default {
         // ------------------------- Copy text -------------------------
         async onCopyText(text, label) {
             if (!text) {
-                this.$message.warning(msgcon("没有可复制的内容"));
+                msg.warning("没有可复制的内容");
                 return;
             }
             const str = String(text);
@@ -318,9 +342,9 @@ export default {
                 } else {
                     this.fallbackCopy(str);
                 }
-                this.$message.success(msgcon(`${label}复制成功`));
-            } catch (_) {
-                this.$message.error(msgcon("复制失败"));
+                msg.success(`${label}复制成功`);
+            } catch {
+                msg.error("复制失败");
             }
         },
 
@@ -361,7 +385,7 @@ export default {
                 await withDelay(() => EditCredential(data));
                 this.editDialogVisible = false;
                 this.onRefresh();
-                this.$message.success(msgcon("操作成功"));
+                msg.success("操作成功");
             } catch (err) {
                 this.handleFail(err, "操作");
             } finally {
@@ -381,7 +405,7 @@ export default {
                 const res = await withDelay(() => CreateCredential(data));
                 this.createDialogVisible = false;
                 this.onRefresh();
-                this.$message.success(msgcon("创建成功"));
+                msg.success("创建成功");
                 this.createForm.description = "";
                 // Reset display state before opening the save dialog to avoid exposing plaintext on the second creation
                 this.SaveCredential.Data = res.payload;
@@ -405,7 +429,7 @@ export default {
             try {
                 await withDelay(() => EditCredential(data));
                 this.onRefresh();
-                this.$message.success(msgcon("操作成功"));
+                msg.success("操作成功");
             } catch (err) {
                 this.handleFail(err, "操作");
             }
@@ -441,7 +465,7 @@ export default {
         async onCopyCredential() {
             const raw = this.SaveCredential.Data;
             if (!raw) {
-                this.$message.warning(msgcon("没有可复制的内容"));
+                msg.warning("没有可复制的内容");
                 return;
             }
             // Support both string and object data shapes
@@ -452,9 +476,9 @@ export default {
                 } else {
                     this.fallbackCopy(text);
                 }
-                this.$message.success(msgcon("复制成功"));
-            } catch (_) {
-                this.$message.error(msgcon("复制失败"));
+                msg.success("复制成功");
+            } catch {
+                msg.error("复制失败");
             }
         },
     },

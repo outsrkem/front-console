@@ -177,12 +177,12 @@
 <script>
 import { QuestionFilled, WarningFilled, SuccessFilled, Clock } from "@element-plus/icons-vue";
 import { basicInfo, CreateVmfa, BindVmfa, GetAccountShutState } from "../../api/index.js";
-import { msgcon } from "../../utils/message.js";
 import { formatTime } from "../../utils/date.js";
 import { withDelay } from "../../utils/common.js";
 import SvgQrcode from "../../components/SvgQrcode.vue";
 import CancelAccount from "./safety/cancelAccount.vue";
 import Sit from "./safety/sit.vue";
+import { msg } from "../../utils/message.ts";
 
 export default {
     name: "UserCenterIndex",
@@ -229,7 +229,6 @@ export default {
     },
     created() {
         this.onRefresh();
-        this.$globalBus.emit("updateActivePath", "/accountInfo");
     },
     methods: {
         formatDate(time) {
@@ -272,17 +271,17 @@ export default {
                 this.form.bindVmfaCaptcha = "";
                 this.dialogVisible = true;
             } catch (err) {
-                this.$message.error(msgcon("获取二维码失败" + this.getErrMsg(err)));
+                msg.error("获取二维码失败" + this.getErrMsg(err));
             }
         },
         async submitBindVmfa() {
             const captcha = this.form.bindVmfaCaptcha;
             if (!captcha) {
-                this.$message.warning(msgcon("请输入验证码"));
+                msg.warning("请输入验证码");
                 return;
             }
             if (!/^[0-9]{6}$/.test(captcha)) {
-                this.$message.warning(msgcon("验证码必须为6位数字"));
+                msg.warning("验证码必须为6位数字");
                 return;
             }
             this.vmfaSubmitting = true;

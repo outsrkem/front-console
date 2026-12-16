@@ -38,7 +38,7 @@
 </template>
 
 <script>
-import { SetPasswd } from "@/api/index.js";
+import { SetPasswd } from "../../../api/index.js";
 export default {
     name: "PasswordIndex",
     props: {
@@ -107,5 +107,3 @@ export default {
     },
 };
 </script>
-
-<style></style>

@@ -29,6 +29,8 @@ jobs:
                   strip_tag_prefix: v
 
             - name: build
+              env:
+                  APP_VERSION: ${{ steps.branch-names.outputs.tag }}
               run: npm run build
 
             - name: Pack Compression

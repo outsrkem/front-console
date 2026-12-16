@@ -87,7 +87,7 @@ export default {
             }
             const totalMin = hour * 60 + minute;
             const MIN = 15;
-            const MAX = 24 * 60; //24 hours
+            const MAX = 24 * 60; // 24 hours
             if (totalMin < MIN) {
                 ElMessage.warning(msgcon("设置时间不能小于15分钟"));
                 return;
@@ -112,7 +112,7 @@ export default {
                 this.dialogVisible = false;
                 ElMessage.success(msgcon("会话超时设置成功,下次登录生效"));
                 this.$emit("update:idleTimeoutStr", timeStr);
-            } catch (err) {
+            } catch {
                 ElMessage.error(msgcon("设置失败，请稍后重试"));
             } finally {
                 this.submitLoading = false;

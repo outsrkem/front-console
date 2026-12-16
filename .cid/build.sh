@@ -1,77 +1,106 @@
 #!/bin/bash
-workspace=$(cd `dirname $0`/..; pwd)
-cd $workspace
-
+set -euo pipefail
+workspace=$(cd "$(dirname "$0")/.." && pwd)
+cd "$workspace"
 SRC_DIR=${workspace}
+
+app=console # The replacement project only modifies this name
 version="b0.0.0"
 release="b1"
-app=console
-NODE_IMG=node:22-alpine
-RPMBUILD_IMG=outsrkem/rpmbuild:4.14.3-rocky8
 
-# Parse input arguments
+NODE_IMG=node:24-alpine
+RPMBUILD_IMG=outsrkem/rpmbuild:4.14.3-rocky8
+SPEC_FILE="${workspace}/.cid/${app}.spec"
+
+# ---------- Argument parsing ----------
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -v|--version)
-      if [[ -z "$2" ]] || [[ "$2" == -* ]]; then
-        echo "Error: -v/--version must be followed by a version number"
-        exit 1
-      fi
-      version="$2"
-      shift 2
-      ;;
+      [[ -z "${2:-}" || "$2" == -* ]] && { echo "Error: -v/--version needs a value"; exit 1; }
+      version="$2"; shift 2 ;;
     -r|--release)
-      if [[ -z "$2" ]] || [[ "$2" == -* ]]; then
-        echo "Error: -r/--release must be followed by a release value"
-        exit 1
-      fi
-      release="$2"
-      shift 2
-      ;;
+      [[ -z "${2:-}" || "$2" == -* ]] && { echo "Error: -r/--release needs a value"; exit 1; }
+      release="$2"; shift 2 ;;
     *)
       echo "Unknown argument: $1"
       echo "Usage: $0 [-v|--version VERSION] [-r|--release RELEASE]"
-      exit 1
-      ;;
+      exit 1 ;;
   esac
 done
 
-# Print info
-echo "Workspace: $workspace"
-echo "App name: $app"
-echo "Version: $version"
-echo "Release: $release"
-echo "Node image: $NODE_IMG"
+# Check whether spec file exists
+if [ ! -f "${SPEC_FILE}" ];then
+  echo "ERROR: spec file not found: ${SPEC_FILE}"
+  exit 1
+fi
 
-docker run --rm --net=host \
+full_version="${version}-${release}"
+rpm_src_name="${app}-${version}"
+deliver_name="${app}-${full_version}"
+
+echo "Workspace    : $workspace"
+echo "App name     : $app"
+echo "Version      : $version"
+echo "Release      : $release"
+echo "Full ver     : $full_version"
+echo "RPM src name : ${rpm_src_name}.tar.gz"
+echo "Deliver name : ${deliver_name}.tar.gz"
+echo "Node img     : $NODE_IMG"
+
+# ---------- npm build ----------
+# -e APP_VERSION inject version into vite.config.js, do NOT remove
+rm -rf "${SRC_DIR}/dist"
+docker run --rm \
+  -e HOME=/tmp \
+  -e APP_VERSION="${full_version}" \
   -v "${SRC_DIR}:/app" \
-  -v "${SRC_DIR}/node_modules:/app/node_modules" \
-  -v /tmp/npm_cache:/root/.npm \
+  -v /app/node_modules \
+  -v npm_cache_${app}:/tmp/.npm \
   -w /app \
-  ${NODE_IMG} \
-  sh -c "npm config set registry https://mirrors.huaweicloud.com/repository/npm/ &&\
-  npm install --verbose --progress --no-audit --no-fund &&\
-  npm run build"
+  "${NODE_IMG}" \
+  sh -c 'npm config set registry https://mirrors.huaweicloud.com/repository/npm/ && \
+         npm install --no-audit --no-fund && \
+         npm run build'
+
+# Fix file ownership, files generated inside container belong to root
+if [ "$(id -u)" != "0" ];then
+  sudo chown -R "$(id -u):$(id -g)" "${SRC_DIR}/dist" || true
+fi
 
 if [ ! -d "${SRC_DIR}/dist" ]; then
   echo "ERROR: npm run build failed, dist directory not found!"
   exit 1
 fi
 
-product=${app}-${version}
-tar zcvf "${product}.tar.gz" --transform "s/^dist/${product}/" dist
+# ---------- tar packages ----------
+tar zcvf "${deliver_name}.tar.gz" --transform "s/^dist/${deliver_name}/" dist
+tar zcvf "${rpm_src_name}.tar.gz" --transform "s/^dist/${rpm_src_name}/" dist
 
-docker run -i --rm \
-  -v "$(pwd)/.cid/console.spec:/root/rpmbuild/SPECS/console.spec" \
-  -v "$(pwd)/${product}.tar.gz:/root/rpmbuild/SOURCES/${product}.tar.gz" \
+# ---------- rpmbuild ----------
+RPMBUILD_ARGS=(
+  -bb
+  --define "_version ${version}"
+  --define "_release ${release}"
+  --define "dist .el8"
+  SPECS/rpm.spec
+)
+
+docker run --rm \
+  -v "${SPEC_FILE}:/root/rpmbuild/SPECS/rpm.spec:ro" \
+  -v "$(pwd)/${rpm_src_name}.tar.gz:/root/rpmbuild/SOURCES/${rpm_src_name}.tar.gz:ro" \
   -v "$(pwd)/rpms:/root/rpmbuild/RPMS" \
   -w /root/rpmbuild \
-  $RPMBUILD_IMG \
-  bash -c "rpmbuild -bb \
-  --define \"_version ${version}\" \
-  --define \"_release ${release}\" \
-  --define \"dist .el6\" \
-  --define \"_packager LiHua\" \
-  --define \"_email lark@email.com\" SPECS/console.spec"
+  "${RPMBUILD_IMG}" \
+  bash -c 'rpmbuild "$@"' _ "${RPMBUILD_ARGS[@]}"
 
-find . -name "${product}*.gz" -o -name "${product}*.rpm"
+# Fix ownership for rpm output directory
+if [ "$(id -u)" != "0" ];then
+  sudo chown -R "$(id -u):$(id -g)" rpms/ || true
+fi
+
+# ---------- Clean up intermediate package ----------
+rm -f "${rpm_src_name}.tar.gz"
+echo "Removed intermediate source package: ${rpm_src_name}.tar.gz"
+
+# ---------- List artifacts ----------
+find . '(' -name "${deliver_name}*.gz" -o -name "rpms/*.rpm" ')'
