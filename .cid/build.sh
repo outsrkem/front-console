@@ -103,4 +103,4 @@ rm -f "${rpm_src_name}.tar.gz"
 echo "Removed intermediate source package: ${rpm_src_name}.tar.gz"
 
 # ---------- List artifacts ----------
-find . '(' -name "${deliver_name}*.gz" -o -name "rpms/*.rpm" ')'
+find . '(' -name "${deliver_name}*.gz" -o -name "${rpm_src_name}*.rpm" ')'

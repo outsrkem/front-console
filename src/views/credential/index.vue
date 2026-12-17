@@ -234,7 +234,7 @@
 
 <script>
 import { Refresh, RemoveFilled, WarningFilled, SuccessFilled, DocumentCopy } from "@element-plus/icons-vue";
-import { basicInfo, GetCredential, DeleteCredential, EditCredential, CreateCredential } from "../../api/index.js";
+import { UserDomain, GetCredential, DeleteCredential, EditCredential, CreateCredential } from "../../api/index.js";
 import { formatTime } from "../../utils/date.js";
 import { withDelay } from "../../utils/common.js";
 import { msg } from "../../utils/message.ts";
@@ -252,7 +252,7 @@ export default {
             loading: true,
             dialogLoading: false,
             buttonDisable: true,
-            // 账号信息（由 basicInfo 接口填充）
+            // 账号信息（由 UserDomain 接口填充）
             accountInfo: {
                 accountName: "",
                 domainAccount: "",
@@ -288,16 +288,18 @@ export default {
             return formatTime(time);
         },
 
-        // 加载账号信息：id -> 账号ID，account -> 账号名，域账号留空
         async loadBasicInfo() {
             try {
-                const res = await withDelay(() => basicInfo());
-                const userinfo = res?.payload?.userinfo || {};
+                const res = await withDelay(() => UserDomain());
+                const payload = res?.payload || {};
+                const user = payload.user || {};
+                const domain = user.domain || {};
+                const name = user.name || {};
                 this.accountInfo = {
-                    accountName: userinfo.account || "",
-                    domainAccount: "",
-                    accountId: userinfo.id || "",
-                    domainAccountId: "",
+                    accountName: name.account || "",
+                    domainAccount: domain.name || "",
+                    accountId: user.id || "",
+                    domainAccountId: domain.id || "",
                 };
             } catch {
                 // 账号信息加载失败静默处理，保持空白

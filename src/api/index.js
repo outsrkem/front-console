@@ -1,20 +1,11 @@
-/*
- * 与后台交互模块 （依赖已封装的ajax函数）
- * 包含n个接口请求函数的模块，函数的返回值是promise对象
- */
+// src/api/index.js
 import ajax from "../api/ajax";
-/**
- * ajax 有如下4个参数
- * @param {*} url 请求路径，默认为空
- * @param {*} method 请求方法，默认为GET
- * @param {*} params 请求参数，默认为空对象
- * @param {*} data 请求参数，默认为空对象
- */
+
 /** *********************************用户相关**************************************************** */
-/**
- * 用户登录
- */
+
 export const basicInfo = () => ajax("/v1/uias/user/basicInfo", "GET", null, null);
+export const UserDomain = () => ajax("/v1/user/domain", "GET", null, null);
+
 // 获取控制台服务链接 GET /v1/rest/endpoint
 export const GetEndpoint = () => ajax("/v1/rest/endpoint", "GET", null, null);
 
