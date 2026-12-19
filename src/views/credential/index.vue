@@ -3,15 +3,20 @@
     <div>
         <el-card>
             <template #header>
-                <div class="card-header">
-                    <span>访问凭据</span>
+                <div class="card-header my_refresh">
+                    <div>访问凭据</div>
+                    <el-space>
+                        <el-text style="margin-left: 18px">最多可以创建{{ quota }}个凭据，当前还能创建{{ remainingQuota }}个</el-text>
+                        <el-button type="success" :disabled="buttonDisable" @click="onOpenCreateCredential"> 新增访问凭据 </el-button>
+                        <el-button type="primary" :icon="Refresh" :loading="loading" @click="onRefresh"> 刷新 </el-button>
+                    </el-space>
                 </div>
             </template>
             <div class="hint-message">
                 <el-text>
                     <el-icon style="color: #1476ff"><WarningFilled /></el-icon>
                     <span style="margin-left: 5px">
-                        如果访问凭据泄露，会带来数据泄露风险，且每个访问凭据仅能下载一次，为了账号安全性，建议您定期更换并妥善保存访问凭据。
+                        如果访问凭据泄露，会带来数据泄露风险，且每个访问凭据仅能下载一次，建议定期更换并妥善保存访问凭据以保障账号安全。
                     </span>
                 </el-text>
             </div>
@@ -19,62 +24,34 @@
                 <el-descriptions :column="2" :border="false" size="default">
                     <el-descriptions-item label="账号名">
                         <span class="info-value">{{ accountInfo.accountName }}</span>
-                        <el-button
-                            v-if="accountInfo.accountName"
-                            class="copy-btn"
-                            link
-                            type="primary"
-                            :icon="DocumentCopy"
-                            @click="onCopyText(accountInfo.accountName, '账号名')" />
+                        <el-button v-if="accountInfo.accountName" link :icon="DocumentCopy" @click="onCopyCredentialText(accountInfo.accountName, '账号名')" />
                     </el-descriptions-item>
                     <el-descriptions-item label="域账号名">
                         <span class="info-value">{{ accountInfo.domainAccount }}</span>
                         <el-button
                             v-if="accountInfo.domainAccount"
-                            class="copy-btn"
                             link
-                            type="primary"
                             :icon="DocumentCopy"
-                            @click="onCopyText(accountInfo.domainAccount, '域账号')" />
+                            @click="onCopyCredentialText(accountInfo.domainAccount, '域账号')" />
                     </el-descriptions-item>
                     <el-descriptions-item label="账号ID">
                         <span class="info-value">{{ accountInfo.accountId }}</span>
-                        <el-button
-                            v-if="accountInfo.accountId"
-                            class="copy-btn"
-                            link
-                            type="primary"
-                            :icon="DocumentCopy"
-                            @click="onCopyText(accountInfo.accountId, '账号ID')" />
+                        <el-button v-if="accountInfo.accountId" link :icon="DocumentCopy" @click="onCopyCredentialText(accountInfo.accountId, '账号ID')" />
                     </el-descriptions-item>
                     <el-descriptions-item label="域账号ID">
                         <span class="info-value">{{ accountInfo.domainAccountId }}</span>
                         <el-button
                             v-if="accountInfo.domainAccountId"
-                            class="copy-btn"
                             link
-                            type="primary"
                             :icon="DocumentCopy"
-                            @click="onCopyText(accountInfo.domainAccountId, '域账号ID')" />
+                            @click="onCopyCredentialText(accountInfo.domainAccountId, '域账号ID')" />
                     </el-descriptions-item>
                 </el-descriptions>
             </div>
 
-            <div class="my_refresh">
-                <el-row>
-                    <el-button size="small" type="primary" style="margin-left: 10px" :disabled="buttonDisable" @click="onOpenCreateCredential">
-                        新增访问凭据
-                    </el-button>
-                    <el-text style="margin-left: 18px">您最多可以创建{{ quota }}个访问凭据。</el-text>
-                </el-row>
-                <el-row>
-                    <el-button size="small" type="primary" :icon="Refresh" :loading="loading" style="margin-left: 10px" @click="onRefresh"> 刷新 </el-button>
-                </el-row>
-            </div>
-
             <el-table :data="tableData" style="width: 100%" v-loading="loading">
                 <el-table-column type="index" label="#" width="50" />
-                <el-table-column prop="access" label="密钥ID">
+                <el-table-column prop="access" label="凭据">
                     <template #default="scope">
                         <span class="access-text">{{ scope.row.access }}</span>
                     </template>
@@ -100,11 +77,13 @@
                 </el-table-column>
                 <el-table-column label="操作">
                     <template #default="scope">
-                        <el-button link type="primary" @click="onEditCredential(scope.row)">编辑</el-button>
-                        <el-button link type="primary" @click="onSwitchStatus(scope.row)">
-                            {{ scope.row.status === "active" ? "停用" : "启用" }}
-                        </el-button>
-                        <el-button link type="primary" @click="onDeleteCredential(scope.row)">删除</el-button>
+                        <el-space>
+                            <el-button link type="primary" @click="onEditCredential(scope.row)">编辑</el-button>
+                            <el-button link type="primary" @click="onSwitchStatus(scope.row)">
+                                {{ scope.row.status === "active" ? "停用" : "启用" }}
+                            </el-button>
+                            <el-button link type="primary" @click="onDeleteCredential(scope.row)">删除</el-button>
+                        </el-space>
                     </template>
                 </el-table-column>
             </el-table>
@@ -114,7 +93,7 @@
         <el-dialog v-model="editDialogVisible" title="编辑" width="500px" :close-on-click-modal="false" draggable>
             <div class="dialog-body" v-loading="dialogLoading">
                 <el-form :model="editForm" label-width="auto" label-position="left">
-                    <el-form-item label="密钥ID" style="margin-bottom: 0">
+                    <el-form-item label="凭据" style="margin-bottom: 0">
                         <el-text>{{ editForm.access }}</el-text>
                     </el-form-item>
                     <el-form-item label="创建时间">
@@ -132,7 +111,7 @@
                 </el-form>
                 <div class="dialog-footer">
                     <el-button style="width: 120px" @click="editDialogVisible = false">取消</el-button>
-                    <el-button style="width: 120px" type="primary" @click="onSubmitEditCredential">确定</el-button>
+                    <el-button style="width: 120px" type="primary" :loading="editButtonLoading" @click="onSubmitEditCredential">确定</el-button>
                 </div>
             </div>
         </el-dialog>
@@ -161,7 +140,7 @@
                 </el-form>
                 <div class="dialog-footer">
                     <el-button style="width: 120px" @click="createDialogVisible = false">取消</el-button>
-                    <el-button style="width: 120px" type="primary" @click="onSubmitCreateCredential">创建</el-button>
+                    <el-button style="width: 120px" type="primary" :loading="createButtonLoading" @click="onSubmitCreateCredential">创建</el-button>
                 </div>
             </div>
         </el-dialog>
@@ -176,7 +155,7 @@
                     </el-text>
                 </div>
                 <el-tooltip content="复制凭据" placement="left-start">
-                    <el-button link type="primary" @click="onCopyCredential">
+                    <el-button link @click="onCopyCredential">
                         <el-icon :size="18"><DocumentCopy /></el-icon>
                     </el-button>
                 </el-tooltip>
@@ -198,19 +177,20 @@
             width="800px"
             :close-on-click-modal="false"
             :show-close="!deleteSuccess"
-            draggable>
+            draggable
+            @closed="onDeleteDialogClosed">
             <div class="dialog-body" v-loading="dialogLoading">
                 <!-- Confirm delete -->
                 <template v-if="!deleteSuccess">
                     <div class="hint-message">
                         <el-text>
                             <el-icon style="color: #1476ff"><WarningFilled /></el-icon>
-                            <span style="margin-left: 5px">删除后该凭据将无法再继续使用，且删除操作无法恢复，请谨慎删除。</span>
+                            <span style="margin-left: 5px">删除后该凭据将无法再继续使用，且无法恢复，请谨慎删除。</span>
                         </el-text>
                     </div>
                     <div style="margin-bottom: 20px">
                         <el-table :data="deleteFrom" style="width: 100%">
-                            <el-table-column prop="access" label="密钥ID" />
+                            <el-table-column prop="access" label="凭据" />
                             <el-table-column prop="description" label="描述" show-overflow-tooltip />
                             <el-table-column prop="create_time" label="创建时间" show-overflow-tooltip>
                                 <template #default="scope">{{ formatDate(scope.row.create_time) }}</template>
@@ -219,7 +199,7 @@
                     </div>
                     <div class="dialog-footer">
                         <el-button style="width: 120px" @click="deleteDialogVisible = false">取消</el-button>
-                        <el-button style="width: 120px" type="primary" @click="onSubmitDeleteCredential">确定</el-button>
+                        <el-button style="width: 120px" type="primary" :loading="deleteButtonLoading" @click="onSubmitDeleteCredential">确定</el-button>
                     </div>
                 </template>
                 <el-result v-else icon="success" sub-title="该凭据已删除">
@@ -252,7 +232,7 @@ export default {
             loading: true,
             dialogLoading: false,
             buttonDisable: true,
-            // 账号信息（由 UserDomain 接口填充）
+            // 账号信息
             accountInfo: {
                 accountName: "",
                 domainAccount: "",
@@ -261,14 +241,20 @@ export default {
             },
             // Edit
             editDialogVisible: false,
-            editForm: { access: "", create_time: "", description: "" },
+            editForm: { id: "", access: "", create_time: "", description: "" },
+            editButtonLoading: false,
+            editSubmitFlag: 1, // 1=submittable, 0=submitting
             // Create
             createDialogVisible: false,
             createForm: { description: "" },
+            createButtonLoading: false,
+            createSubmitFlag: 1, // 1=submittable, 0=submitting
             // Delete
             deleteDialogVisible: false,
             deleteFrom: [],
             deleteSuccess: false,
+            deleteButtonLoading: false,
+            deleteSubmitFlag: 1, // 1=submittable, 0=submitting
             // Save
             SaveCredential: {
                 DialogVisible: false,
@@ -278,6 +264,12 @@ export default {
                 showFullCode: false,
             },
         };
+    },
+    computed: {
+        // 当前还能创建的凭据数量
+        remainingQuota() {
+            return Math.max(this.quota - this.tableData.length, 0);
+        },
     },
     created() {
         this.loadBasicInfo();
@@ -309,8 +301,8 @@ export default {
         // Unified failure handling: refresh list + show error message
         handleFail(err, action) {
             this.onRefresh();
-            const msg = err?.data?.metadata?.message || "";
-            msg.error(action + "失败" + msg);
+            const message = err?.data?.metadata?.message || "";
+            msg.error(action + "失败" + message);
         },
 
         onRefresh() {
@@ -332,18 +324,24 @@ export default {
         },
 
         // ------------------------- Copy text -------------------------
-        async onCopyText(text, label) {
+        // 通用复制实现：与保存凭据弹窗的复制逻辑保持一致
+        async copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                this.fallbackCopy(text);
+            }
+        },
+
+        // 账号信息复制（string 类型）
+        async onCopyCredentialText(text, label) {
             if (!text) {
                 msg.warning("没有可复制的内容");
                 return;
             }
             const str = String(text);
             try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(str);
-                } else {
-                    this.fallbackCopy(str);
-                }
+                await this.copyText(str);
                 msg.success(`${label}复制成功`);
             } catch {
                 msg.error("复制失败");
@@ -369,28 +367,34 @@ export default {
         // ------------------------- Edit -------------------------
         onEditCredential(row) {
             this.editForm = {
+                id: row.id,
                 access: row.access,
                 create_time: row.create_time,
                 description: row.description,
             };
+            this.editSubmitFlag = 1;
             this.editDialogVisible = true;
         },
         async onSubmitEditCredential() {
+            if (this.editSubmitFlag === 0) return;
+            this.editSubmitFlag = 0;
+            this.editButtonLoading = true;
             this.dialogLoading = true;
             const data = {
                 credential: {
-                    access: this.editForm.access,
                     description: this.editForm.description,
                 },
             };
             try {
-                await withDelay(() => EditCredential(data));
+                await withDelay(() => EditCredential(this.editForm.id, data));
                 this.editDialogVisible = false;
                 this.onRefresh();
                 msg.success("操作成功");
             } catch (err) {
+                this.editSubmitFlag = 1;
                 this.handleFail(err, "操作");
             } finally {
+                this.editButtonLoading = false;
                 this.dialogLoading = false;
             }
         },
@@ -398,9 +402,13 @@ export default {
         // ------------------------- Create -------------------------
         onOpenCreateCredential() {
             this.createForm.description = "";
+            this.createSubmitFlag = 1;
             this.createDialogVisible = true;
         },
         async onSubmitCreateCredential() {
+            if (this.createSubmitFlag === 0) return;
+            this.createSubmitFlag = 0;
+            this.createButtonLoading = true;
             this.dialogLoading = true;
             const data = { credential: { description: this.createForm.description } };
             try {
@@ -414,22 +422,24 @@ export default {
                 this.SaveCredential.showFullCode = false;
                 this.SaveCredential.DialogVisible = true;
             } catch (err) {
+                this.createSubmitFlag = 1;
                 this.handleFail(err, "创建");
             } finally {
+                this.createButtonLoading = false;
                 this.dialogLoading = false;
             }
         },
 
         // ------------------------- Switch status -------------------------
         async onSwitchStatus(row) {
+            msg.success("正在操作，请稍后...");
             const data = {
                 credential: {
-                    access: row.access,
                     status: row.status === "active" ? "inactive" : "active",
                 },
             };
             try {
-                await withDelay(() => EditCredential(data));
+                await withDelay(() => EditCredential(row.id, data));
                 this.onRefresh();
                 msg.success("操作成功");
             } catch (err) {
@@ -441,26 +451,32 @@ export default {
         onDeleteCredential(row) {
             this.deleteFrom = [row];
             this.deleteSuccess = false;
+            this.deleteSubmitFlag = 1;
             this.deleteDialogVisible = true;
         },
         async onSubmitDeleteCredential() {
+            if (this.deleteSubmitFlag === 0) return;
+            this.deleteSubmitFlag = 0;
+            this.deleteButtonLoading = true;
             this.dialogLoading = true;
-            // Keep the same request body as before: access passed as an array
-            const data = { credential: { access: [this.deleteFrom[0].access] } };
             try {
-                await withDelay(() => DeleteCredential(data));
-                // Do not close the dialog immediately; switch to the success result page and wait for confirmation
+                await withDelay(() => DeleteCredential(this.deleteFrom[0].id));
+                this.onRefresh();
                 this.deleteSuccess = true;
             } catch (err) {
+                this.deleteSubmitFlag = 1;
                 this.handleFail(err, "删除");
             } finally {
+                this.deleteButtonLoading = false;
                 this.dialogLoading = false;
             }
         },
         handleDeleteSuccessConfirm() {
             this.deleteDialogVisible = false;
+        },
+        onDeleteDialogClosed() {
             this.deleteSuccess = false;
-            this.onRefresh();
+            this.deleteFrom = [];
         },
 
         // ------------------------- Copy credential -------------------------
@@ -473,11 +489,7 @@ export default {
             // Support both string and object data shapes
             const text = typeof raw === "string" ? raw : JSON.stringify(raw, null, 2);
             try {
-                if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(text);
-                } else {
-                    this.fallbackCopy(text);
-                }
+                await this.copyText(text);
                 msg.success("复制成功");
             } catch {
                 msg.error("复制失败");
@@ -519,7 +531,7 @@ export default {
 
 .code-container {
     position: relative;
-    max-height: 300px;
+    max-height: 350px;
     overflow: auto;
     margin-top: 10px;
     border: 1px solid #ebeef5;
@@ -588,23 +600,12 @@ export default {
 }
 
 .account-info {
-    margin: 0 10px 16px;
+    margin: 0 16px 16px;
     padding-bottom: 16px;
     border-bottom: 1px solid #ebeef5;
 
     .info-value {
         margin-right: 4px;
-    }
-
-    .copy-btn {
-        padding: 0;
-        height: auto;
-        color: #c0c4cc;
-        transition: color 0.2s ease;
-    }
-
-    .copy-btn:hover {
-        color: #1476ff;
     }
 }
 </style>
