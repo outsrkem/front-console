@@ -2,7 +2,7 @@
     <el-card style="min-height: 300px">
         <template #header>
             <div class="card-header">
-                <span>服务导航</span>
+                <div class="header-title">服务导航</div>
             </div>
         </template>
         <div>
@@ -69,6 +69,16 @@ export default {
 </script>
 
 <style scoped lang="less">
+// 保持 el-card 的 #header 的高度与访问凭据的高度一致
+.header-title {
+    height: 32px;
+    line-height: 32px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 500;
+}
+
 /* 网格布局容器 - 自适应屏幕 */
 .list-page-wrap {
     display: flex;

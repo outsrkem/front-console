@@ -40,34 +40,43 @@ jobs:
 
             - name: build rpm package
               env:
-                  RPMSPEC: console.spec
+                  RPMSPEC: ${{ env.NAME }}.spec
                   RPMBUILDBIMG: outsrkem/rpmbuild:4.14.3-rocky8
                   TARNAME: ${{ env.NAME }}-${{ steps.branch-names.outputs.tag }}.tar.gz
+                  TAG_VERSION: ${{ steps.branch-names.outputs.tag }}
+
               run: |
+                  ARGS=(
+                    -bb
+                    --define "_version ${TAG_VERSION}"
+                    --define "_release 1"
+                    --define "dist .el6"
+                    SPECS/rpm.spec
+                  )
+
                   docker run -i --rm \
-                    -v "$(pwd)/.cid/${RPMSPEC}:/root/rpmbuild/SPECS/rpm.spec" \
+                    -v "$(pwd)/.cid/${RPMSPEC}:/root/rpmbuild/SPECS/rpm.spec:ro" \
                     -v "$(pwd)/${TARNAME}:/root/rpmbuild/SOURCES/${TARNAME}" \
                     -v "$(pwd)/rpms:/root/rpmbuild/RPMS" \
                     -w /root/rpmbuild ${RPMBUILDBIMG} \
-                    bash -c "rpmbuild -bb \
-                    --define \"_version ${{ steps.branch-names.outputs.tag }}\" \
-                    --define \"_release 1\" \
-                    --define \"dist .el6\"  SPECS/rpm.spec"
+                    bash -c 'rpmbuild "$@"' _ "${ARGS[@]}"
 
             - name: Upload
               env:
                   AK: ${{ secrets.HW_ACCESS_KEY_ID }}
                   SK: ${{ secrets.HW_SECRET_ACCESS_KEY }}
-                  OBS_ENDPOINT: obs.cn-north-4.myhuaweicloud.com
-                  OBS_BUCKET: 110254b2cf424535aec05afe14ab8497
+                  OBS_ENDPOINT: ${{vars.OBS_ENDPOINT}}
+                  OBS_BUCKET: ${{vars.OBS_BUCKET}}
+
               run: |
                   wget "https://obs-community.obs.cn-north-1.myhuaweicloud.com/obsutil/current/obsutil_linux_amd64.tar.gz"
                   tar -xzvf obsutil_linux_amd64.tar.gz
                   mv obsutil_linux_amd64_* obsutil
                   chmod 755 obsutil/obsutil
+
                   ./obsutil/obsutil config -i="$AK" -k="$SK" -e="$OBS_ENDPOINT"
 
-                  find . -type f \( -name "console-*.gz" -o -name "console-*.rpm" \) | while read file; do
+                  find . -type f \( -name "${{ env.NAME }}-*.gz" -o -name "${{ env.NAME }}-*.rpm" \) | while read file; do
                     echo "uploading $file"
-                    ./obsutil/obsutil cp "$file" obs://$OBS_BUCKET/${{ env.NAME }}/
+                    ./obsutil/obsutil cp "$file" $OBS_BUCKET/${{ env.NAME }}/
                   done

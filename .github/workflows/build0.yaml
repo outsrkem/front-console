@@ -1,4 +1,4 @@
-name: Devops CI
+name: Build0
 
 on:
     push:
@@ -48,27 +48,35 @@ jobs:
             # Build RPM with Docker & rpmbuild correctly
             - name: Build RPM package with rpmbuild
               env:
-                  RPMSPEC: console.spec
+                  RPMSPEC: ${{ env.NAME }}.spec
                   RPMBUILDBIMG: outsrkem/rpmbuild:4.14.3-rocky8
                   TARNAME: ${{ env.NAME }}-${{ steps.get_version.outputs.VERSION }}.tar.gz
+                  TAG_VERSION: ${{ steps.get_version.outputs.VERSION }}
+                  TAG_RELEASE: ${{ steps.get_version.outputs.RELEASE }}
+
               run: |
+                  ARGS=(
+                    -bb
+                    --define "_version ${TAG_VERSION}"
+                    --define "_release ${TAG_RELEASE}"
+                    --define "dist .el6"
+                    SPECS/rpm.spec
+                  )
+
                   docker run -i --rm \
-                    -v "$(pwd)/.cid/${RPMSPEC}:/root/rpmbuild/SPECS/${RPMSPEC}" \
+                    -v "$(pwd)/.cid/${RPMSPEC}:/root/rpmbuild/SPECS/rpm.spec:ro" \
                     -v "$(pwd)/${TARNAME}:/root/rpmbuild/SOURCES/${TARNAME}" \
                     -v "$(pwd)/rpms:/root/rpmbuild/RPMS" \
                     -w /root/rpmbuild ${RPMBUILDBIMG} \
-                    bash -c "rpmbuild -bb \
-                    --define \"_version ${{ steps.get_version.outputs.VERSION }}\" \
-                    --define \"_release ${{ steps.get_version.outputs.RELEASE }}\" \
-                    --define \"dist .el6\" SPECS/${RPMSPEC}"
+                    bash -c 'rpmbuild "$@"' _ "${ARGS[@]}"
 
-            # Upload the generated RPM package to the repository
-            - name: Upload to HuaweiCloud OBS
+            - name: Upload
               env:
                   AK: ${{ secrets.HW_ACCESS_KEY_ID }}
                   SK: ${{ secrets.HW_SECRET_ACCESS_KEY }}
-                  OBS_ENDPOINT: obs.cn-north-4.myhuaweicloud.com
-                  OBS_BUCKET: 110254b2cf424535aec05afe14ab8497
+                  OBS_ENDPOINT: ${{ vars.OBS_ENDPOINT }}
+                  OBS_BUCKET: ${{ vars.OBS_BUCKET }}
+
               run: |
                   wget -q https://obs-community.obs.cn-north-1.myhuaweicloud.com/obsutil/current/obsutil_linux_amd64.tar.gz
                   tar -xzf obsutil_linux_amd64.tar.gz
@@ -77,7 +85,7 @@ jobs:
 
                   ./obsutil/obsutil config -i="$AK" -k="$SK" -e="$OBS_ENDPOINT"
 
-                  find . -type f -name "console-*.rpm" | while read file; do
+                  find . -type f -name "${{ env.NAME }}-*.rpm" | while read file; do
                     echo "Uploading RPM: $file"
-                    ./obsutil/obsutil cp "$file" obs://$OBS_BUCKET/${{ env.NAME }}/
+                    ./obsutil/obsutil cp "$file" $OBS_BUCKET/${{ env.NAME }}/
                   done

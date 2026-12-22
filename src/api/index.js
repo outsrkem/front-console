@@ -35,14 +35,10 @@ export const SetMail = (data) => ajax("/v1/uias/user/email", "POST", null, data)
 export const SetPasswd = (data) => ajax("/v1/uias/user/password/reset", "POST", null, data);
 
 // 凭据管理
-// 查询凭据 GET /v1/uias/user/credential
 export const GetCredential = () => ajax("/v1/uias/user/credential", "GET", null);
-// 删除凭据 DELETE /v1/uias/user/credential
-export const DeleteCredential = (data) => ajax("/v1/uias/user/credential", "DELETE", null, data);
-// 修改凭据 PATCH /v1/uias/user/credential
-export const EditCredential = (data) => ajax("/v1/uias/user/credential", "PATCH", null, data);
-// 创建凭据
 export const CreateCredential = (data) => ajax("/v1/uias/user/credential", "POST", null, data);
+export const EditCredential = (id, data) => ajax(`/v1/uias/user/credential/${id}`, "PATCH", null, data);
+export const DeleteCredential = (id) => ajax(`/v1/uias/user/credential/${id}`, "DELETE", null, null);
 
 // 获取项目
 export const GetProject = () => ajax("/v1/uias/rest/project", "GET", null);

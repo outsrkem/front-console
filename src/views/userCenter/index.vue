@@ -3,7 +3,7 @@
         <el-card>
             <template #header>
                 <div class="card-header">
-                    <span>个人信息</span>
+                    <div class="header-title">个人信息</div>
                 </div>
             </template>
             <div v-loading="loading">
@@ -382,5 +382,14 @@ export default {
     display: inline-flex;
     justify-content: center;
     align-items: center;
+}
+// 保持 el-card 的 #header 的高度与访问凭据的高度一致
+.header-title {
+    height: 32px;
+    line-height: 32px;
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 500;
 }
 </style>
