@@ -27,7 +27,7 @@
                     <el-col :sm="12" :lg="12">
                         <el-result icon="success" sub-title="新密码设置成功">
                             <template #extra>
-                                <el-button size="small" type="primary" @click="onCance()">确定</el-button>
+                                <el-button type="primary" @click="onCance()">确定</el-button>
                             </template>
                         </el-result>
                     </el-col>

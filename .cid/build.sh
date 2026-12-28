@@ -4,9 +4,9 @@ workspace=$(cd "$(dirname "$0")/.." && pwd)
 cd "$workspace"
 SRC_DIR=${workspace}
 
-app=console # The replacement project only modifies this name
+app=console
 version="b0.0.0"
-release="b1"
+release="1"
 
 NODE_IMG=node:24-alpine
 RPMBUILD_IMG=outsrkem/rpmbuild:4.14.3-rocky8

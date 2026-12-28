@@ -20,11 +20,13 @@ All notable changes to this project will be documented in this file.
 
 - 适配`UIAS`凭据操作接口
 - 升级依赖
+- 修复按钮过小样式
 
 ### 优化
 
 - 我的凭据页面整体样式
 - 切换为`vite`工程
+- 优化服务导航样式(支持新旧样式切换)
 
 ## [0.2.2] - 2026-09-02
 

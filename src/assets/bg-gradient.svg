@@ -1,0 +1,78 @@
+<svg
+    viewBox="0 0 1920 460"
+    xmlns="http://www.w3.org/2000/svg"
+    width="1920"
+    height="460"
+    fill="none"
+>
+    <defs>
+        <!-- 头部主渐变：暖橙 → 淡紫 → 浅青 -->
+        <linearGradient
+            id="headerBackdropGradient"
+            x1="47"
+            x2="1905.46"
+            y1="87.09"
+            y2="195.79"
+            gradientUnits="userSpaceOnUse"
+        >
+            <stop offset="0" stop-color="rgb(255, 241, 226)" stop-opacity="1" />
+            <stop offset="0.4" stop-color="rgb(238, 224, 255)" stop-opacity="0.8" />
+            <stop offset="0.6" stop-color="rgb(238, 224, 255)" stop-opacity="0.8" />
+            <stop offset="1" stop-color="rgb(218, 245, 255)" stop-opacity="1" />
+        </linearGradient>
+
+        <!-- 头部向底部过渡的灰色叠加层 -->
+        <linearGradient
+            id="headerFadeOverlay"
+            x1="960"
+            x2="960"
+            y1="36.25"
+            y2="284"
+            gradientUnits="userSpaceOnUse"
+        >
+            <stop offset="0" stop-color="rgb(245, 245, 245)" stop-opacity="0" />
+            <stop offset="0.6" stop-color="rgb(245, 245, 245)" stop-opacity="0.5" />
+            <stop offset="1" stop-color="rgb(245, 245, 245)" stop-opacity="1" />
+        </linearGradient>
+
+        <!-- 底部内容区域裁剪路径 -->
+        <clipPath id="footerAreaClip">
+            <rect x="0" y="283" width="1920" height="177" fill="rgb(255, 255, 255)" />
+        </clipPath>
+    </defs>
+
+    <!-- 外框描边（透明，保持占位） -->
+    <rect
+        x="0.5"
+        y="0.5"
+        width="1919"
+        height="459"
+        stroke="rgb(0, 0, 0)"
+        stroke-opacity="0"
+        stroke-width="1"
+    />
+
+    <!-- 头部主渐变背景 -->
+    <rect
+        x="0"
+        y="0"
+        width="1920"
+        height="284"
+        fill="url(#headerBackdropGradient)"
+        transform="matrix(-1, 0, 0, -1, 1920, 284)"
+    />
+
+    <!-- 头部向底部过渡的叠加层 -->
+    <rect
+        x="0"
+        y="36.25"
+        width="1920"
+        height="247.75"
+        fill="url(#headerFadeOverlay)"
+    />
+
+    <!-- 底部内容区域 -->
+    <g clip-path="url(#footerAreaClip)">
+        <rect x="0" y="283" width="1920" height="177" fill="rgb(245, 245, 245)" />
+    </g>
+</svg>
